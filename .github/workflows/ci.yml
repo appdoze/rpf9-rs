@@ -25,13 +25,12 @@ jobs:
       - name: Verify zero third-party dependencies
         shell: bash
         run: |
-          python3 -c '
-          import pathlib, tomllib
-          data = tomllib.loads(pathlib.Path("Cargo.toml").read_text(encoding="utf-8"))
-          assert not data.get("dependencies"), f"unexpected dependencies: {data.get(\"dependencies\")}"
-          assert not data.get("dev-dependencies"), f"unexpected dev-dependencies: {data.get(\"dev-dependencies\")}"
-          print("Zero third-party dependencies verified.")
-          '
+          deps=$(cargo tree --depth 1 --prefix none | tail -n +2)
+          if [ -n "$deps" ]; then
+            echo "Unexpected dependencies found: $deps" >&2
+            exit 1
+          fi
+          echo "Zero third-party dependencies verified."
 
       - name: Check formatting
         run: cargo fmt --check
