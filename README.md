@@ -37,9 +37,13 @@ cargo build --release
 # Extract decoded spans safely (refuses non-empty --out without --force)
 .\target\release\rpf9.exe extract .\script_concat.rpf --pack 2 --kind pso --limit 10 --out .\extracted
 
-# Extract name-like strings from decoded spans & match JOAAT-32 hashes (no default limit; merges case variants)
-# Optional: --limit N, --include-raw (also scan undecoded binary spans), --all-ascii, --keep-case-dupes, --json
+# Extract name-like strings & match JOAAT-32 hashes (no default limit; merges case variants)
+# Default scans decoded spans only (PSO, inflated zlib, plain XML/JSON/text).
+# Pass --include-raw to also search plain text embedded inside undecoded binary spans
+# (finds additional venue, skeleton, and trigger names in archives like common.rpf while
+# keeping the identifier filter active). Other options: --limit N, --all-ascii, --keep-case-dupes, --json
 .\target\release\rpf9.exe strings .\script_concat.rpf --min-len 4 --match-hashes .\unknown_hashes.txt
+.\target\release\rpf9.exe strings .\common.rpf --include-raw --min-len 4 --match-hashes .\unknown_hashes.txt
 
 # Compute both lowercase and case-sensitive JOAAT-32 hashes
 .\target\release\rpf9.exe hash savedChallengeSets

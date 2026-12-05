@@ -246,6 +246,10 @@ fn synthetic_nested_rpf9_lossless_partition_and_64k_stitched_zlib() {
     };
     let res = arch.scan_strings_with_options(&opts, None);
     assert!(!res.truncated);
+    assert_eq!(
+        res.skipped_raw_spans, 1,
+        "Q4: should report 1 skipped undecoded raw span"
+    );
     let texts: Vec<&str> = res.matches.iter().map(|m| m.text.as_str()).collect();
     assert!(
         texts.contains(&"tv/news_nar_wzl_rob_bank"),
@@ -308,6 +312,7 @@ fn synthetic_nested_rpf9_lossless_partition_and_64k_stitched_zlib() {
         ..StringScanOptions::default()
     };
     let res_raw = arch.scan_strings_with_options(&inc_raw, None);
+    assert_eq!(res_raw.skipped_raw_spans, 0);
     let raw_texts: Vec<&str> = res_raw.matches.iter().map(|m| m.text.as_str()).collect();
     assert!(raw_texts.contains(&"raw_only_secret_name"));
     assert!(!raw_texts
@@ -565,6 +570,7 @@ fn cli_inspect_strings_json_truncation_and_hash() {
     let all_str = String::from_utf8_lossy(&out_all.stdout);
     assert!(all_str.contains("\"truncated\": false"));
     assert!(all_str.contains("\"limit\": null"));
+    assert!(all_str.contains("\"skipped_raw_spans\": 0"));
     assert!(all_str.contains("cli_alpha_one"));
     assert!(!all_str.contains("CLI_ALPHA_ONE"));
 

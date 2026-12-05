@@ -20,6 +20,8 @@ Usage:\n\
   rpf9 dump    <archive.rpf> --offset <0x...> [--pack N] [--raw | --hexdump [--max 256]]\n\
   rpf9 pso     <archive.rpf> [--pack N] [--index N | --offset <0x...>] [--strings] [--json]\n\
   rpf9 strings <archive.rpf> [--pack N] [--min-len 4] [--match-hashes <file>] [--limit N] [--include-raw] [--all-ascii] [--keep-case-dupes] [--json]\n\
+               (default: decoded PSO/zlib/XML/text spans, identifier filter, lowercase dedup;\n\
+                pass --include-raw to also scan plain text inside undecoded binary spans)\n\
   rpf9 hash    <text>\n",
         env!("CARGO_PKG_VERSION")
     );
@@ -644,6 +646,7 @@ fn run(args: &[String]) -> Result<(), String> {
                         .map(|v| v.to_string())
                         .unwrap_or_else(|| "null".into())
                 );
+                println!("  \"skipped_raw_spans\": {},", res.skipped_raw_spans);
                 println!("  \"matches\": [");
                 for (hi, h) in res.matches.iter().enumerate() {
                     let comma = if hi + 1 < res.matches.len() { "," } else { "" };
@@ -679,6 +682,12 @@ fn run(args: &[String]) -> Result<(), String> {
                     );
                 } else {
                     eprintln!("Total matched strings: {}", res.matches.len());
+                }
+                if res.skipped_raw_spans > 0 {
+                    eprintln!(
+                        "Note: skipped {} undecoded raw binary span(s); pass --include-raw to also scan plain text inside binary assets",
+                        res.skipped_raw_spans
+                    );
                 }
             }
             Ok(())

@@ -107,12 +107,14 @@ impl Default for StringScanOptions {
     }
 }
 
-/// Result of [`Archive::scan_strings_with_options`], including explicit truncation status.
+/// Result of [`Archive::scan_strings_with_options`], including explicit truncation status
+/// and the count of undecoded raw spans skipped when `include_raw` is `false`.
 #[derive(Clone, Debug)]
 pub struct StringScanResult {
     pub matches: Vec<StringMatch>,
     pub truncated: bool,
     pub limit: Option<usize>,
+    pub skipped_raw_spans: usize,
 }
 
 /// Parsed RPF9 archive holding the backing bytes and recursive pack tree.
@@ -294,6 +296,7 @@ impl Archive {
         let mut seen_exact: HashSet<String> = HashSet::new();
         let mut seen_lower: HashSet<(u32, String)> = HashSet::new();
         let mut truncated = false;
+        let mut skipped_raw_spans = 0usize;
 
         'packs: for pack in &self.packs {
             if let Some(pf) = opts.pack_filter {
@@ -308,6 +311,9 @@ impl Archive {
                         SpanKind::PsoDocument | SpanKind::ZlibChain | SpanKind::RawSpan
                     )
                 } else {
+                    if sp.kind == SpanKind::RawSpan && !sp.is_decoded_readable() {
+                        skipped_raw_spans += 1;
+                    }
                     sp.is_decoded_readable()
                 };
                 if !eligible {
@@ -357,6 +363,7 @@ impl Archive {
             matches: results,
             truncated,
             limit: opts.limit,
+            skipped_raw_spans,
         }
     }
 
