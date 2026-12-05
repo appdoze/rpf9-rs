@@ -1,0 +1,17 @@
+[package]
+name = "rpf9-rs"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Clean-room, zero-dependency Rust reader and inspector for RAGE9 RPF9 (9FPR) archives"
+
+[lib]
+name = "rpf9"
+path = "src/lib.rs"
+
+[[bin]]
+name = "rpf9"
+path = "src/main.rs"
+
+# Intentionally empty: 100% pure Rust standard library for full auditability and zero key/blob bundling.
+[dependencies]

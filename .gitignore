@@ -1,0 +1,9 @@
+/target
+*.bak
+*.rpf
+*.bin
+*.7z
+*.zip
+*.dat
+*.jsav
+*.asav
